@@ -1,0 +1,167 @@
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;0,700;1,300;1,400&family=Inter:wght@300;400;500;600&display=swap');
+@import "tailwindcss";
+
+@theme {
+  --font-sans: 'Inter', 'Outfit', 'Plus Jakarta Sans', 'Geist', 'sans-serif';
+  --font-display: 'Cormorant Garamond', serif;
+  --font-mono: 'JetBrains Mono', 'Geist Mono', 'monospace';
+  
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-border: var(--border);
+  
+  --color-purple-accent: var(--purple-accent);
+  --color-purple-glow: var(--purple-glow);
+  --color-glass-bg: var(--glass-bg);
+  --color-glass-border: var(--glass-border);
+}
+
+:root {
+  --background: oklch(0.07 0.01 270); /* Deep rich charcoal/black */
+  --foreground: oklch(0.98 0.01 270); /* Off-white */
+  --card: oklch(0.10 0.015 270); /* Slate-charcoal */
+  --card-foreground: oklch(0.98 0.01 270);
+  --muted: oklch(0.20 0.02 270); /* Medium charcoal */
+  --muted-foreground: oklch(0.65 0.02 270); /* Slate-gray text */
+  --border: oklch(0.22 0.02 270); /* Subtle border color */
+  
+  /* Custom Accent tokens: Cinematic Purple */
+  --purple-accent: oklch(0.72 0.16 300); /* Soft radiant purple */
+  --purple-glow: oklch(0.62 0.22 300); /* Intense neon purple glow */
+  --glass-bg: rgba(15, 12, 22, 0.45);
+  --glass-border: rgba(168, 85, 247, 0.12); /* Subtle purple glass border */
+  --radius: 1rem;
+}
+
+.light {
+  --background: #FFF5FC;
+  --foreground: #1F172A;
+  --card: rgba(255, 255, 255, 0.75);
+  --card-foreground: #1F172A;
+  --muted: rgba(255, 79, 216, 0.08);
+  --muted-foreground: #6B6177;
+  --border: rgba(255, 79, 216, 0.18);
+  
+  --purple-accent: #FF4FD8;
+  --purple-glow: #FF8FEF;
+  --glass-bg: rgba(255, 255, 255, 0.75);
+  --glass-border: rgba(255, 79, 216, 0.18);
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    font-family: var(--font-sans);
+    background-color: var(--background);
+    color: var(--foreground);
+  }
+  
+  body {
+    overflow-x: hidden;
+    background-color: var(--background);
+  }
+  
+  /* Custom scrollbar for high-end feel */
+  ::-webkit-scrollbar {
+    width: 6px;
+  }
+  ::-webkit-scrollbar-track {
+    background: oklch(0.07 0.01 270);
+  }
+  ::-webkit-scrollbar-thumb {
+    background: oklch(0.25 0.03 270);
+    border-radius: 9999px;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: var(--purple-accent);
+  }
+}
+
+/* Cinematic Grain/Noise Overlay */
+.noise-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 9999;
+  pointer-events: none;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='0.02'/%3E%3C/svg%3E");
+}
+
+/* Custom interactive active purple glow borders */
+.animated-purple-border {
+  position: relative;
+}
+.animated-purple-border::after {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  padding: 1px;
+  background: linear-gradient(90deg, transparent, rgba(168, 85, 247, 0.4), transparent);
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.5s ease;
+}
+.animated-purple-border:hover::after {
+  opacity: 1;
+}
+
+/* Remove Unicorn Studio Watermark / Logo / Link completely */
+a[href*="unicorn.studio"],
+[class*="unicorn-studio"],
+[id*="unicorn-studio"],
+div[style*="z-index: 9999"] > a[href*="unicorn.studio"],
+iframe + a[href*="unicorn.studio"] {
+  display: none !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+  visibility: hidden !important;
+  height: 0 !important;
+  width: 0 !important;
+  position: absolute !important;
+  top: -9999px !important;
+  left: -9999px !important;
+}
+
+/* Keyframes for Floating components */
+@keyframes float-1 {
+  0%, 100% { transform: translateY(0px) translateX(0px); }
+  25% { transform: translateY(-10px) translateX(5px); }
+  50% { transform: translateY(-5px) translateX(-3px); }
+  75% { transform: translateY(-15px) translateX(3px); }
+}
+
+@keyframes float-2 {
+  0%, 100% { transform: translateY(0px) translateX(0px); }
+  25% { transform: translateY(-15px) translateX(-4px); }
+  50% { transform: translateY(-8px) translateX(6px); }
+  75% { transform: translateY(-12px) translateX(-3px); }
+}
+
+@keyframes float-3 {
+  0%, 100% { transform: translateY(0px) translateX(0px); }
+  25% { transform: translateY(-8px) translateX(3px); }
+  50% { transform: translateY(-18px) translateX(-5px); }
+  75% { transform: translateY(-10px) translateX(4px); }
+}
+
+.animate-float-1 {
+  animation: float-1 8s ease-in-out infinite;
+}
+
+.animate-float-2 {
+  animation: float-2 9s ease-in-out infinite;
+}
+
+.animate-float-3 {
+  animation: float-3 7s ease-in-out infinite;
+}
