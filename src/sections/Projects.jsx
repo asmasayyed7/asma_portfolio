@@ -10,88 +10,82 @@ const GithubIcon = (props) => (
 const projects = [
   {
     id: 1,
-    title: "AI Chatbot with NLP Pipeline",
-    category: "AI & Machine Learning",
-    year: "2025",
-    image: "https://images.unsplash.com/photo-1677442135703-1787eea5ce01?q=80&w=2070&auto=format&fit=crop",
-    tags: ["Python", "TensorFlow", "FastAPI", "NLP"],
-    link: "https://github.com/asmasayyed07",
+    title: "Employee Payroll System",
+    category: "Full Stack Development",
+    year: "2024",
+    image: "https://images.unsplash.com/photo-1554224155-8d04cb21cd6c?q=80&w=2070&auto=format&fit=crop",
+    tags: ["Java", "MySQL", "JDBC", "Swing"],
+    buttons: [
+      {
+        label: "View Code",
+        href: "https://github.com/asmasayyed7/emp_payroll_system",
+        variant: "primary",
+      },
+    ],
   },
   {
     id: 2,
-    title: "Full-Stack E-Commerce Platform",
-    category: "Full Stack Development",
+    title: "Patient Management System",
+    category: "Healthcare Software",
     year: "2024",
-    image: "https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?q=80&w=2070&auto=format&fit=crop",
-    tags: ["React", "Node.js", "MongoDB", "Express.js"],
-    link: "https://github.com/asmasayyed07",
+    image: "https://images.unsplash.com/photo-1576091160399-112ba8d25d1d?q=80&w=2070&auto=format&fit=crop",
+    tags: ["Java", "MySQL", "JDBC", "Swing"],
+    buttons: [
+      {
+        label: "View Code",
+        href: "https://github.com/asmasayyed7/patient-management-system-",
+        variant: "primary",
+      },
+    ],
   },
   {
     id: 3,
-    title: "Real-time Data Dashboard",
-    category: "Data Engineering",
-    year: "2024",
-    image: "https://images.unsplash.com/photo-1551288049-bebda4e38f71?q=80&w=2070&auto=format&fit=crop",
-    tags: ["Python", "Pandas", "React", "REST APIs"],
-    link: "https://github.com/asmasayyed07",
-  },
-  {
-    id: 4,
-    title: "ML Sentiment Analyzer",
-    category: "Machine Learning",
-    year: "2023",
-    image: "https://images.unsplash.com/photo-1620641788421-7a1c342ea42e?q=80&w=1974&auto=format&fit=crop",
-    tags: ["Scikit-learn", "Python", "Jupyter", "NumPy"],
-    link: "https://github.com/asmasayyed07",
-  },
-  {
-    id: 5,
-    title: "Community Platform Portal",
-    category: "Full Stack",
-    year: "2024",
-    image: "https://images.unsplash.com/photo-1522071820081-009f0129c71c?q=80&w=2070&auto=format&fit=crop",
-    tags: ["React", "Firebase", "Tailwind CSS"],
-    link: "https://github.com/asmasayyed07",
-  },
-  {
-    id: 6,
-    title: "Portfolio & Design System",
-    category: "Frontend UI/UX",
+    title: "Bridge of Help Foundation",
+    category: "NGO · Real-World Project",
     year: "2025",
-    image: "https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?q=80&w=1964&auto=format&fit=crop",
-    tags: ["React", "Vite", "Framer Motion", "Three.js"],
-    link: "https://github.com/asmasayyed07",
+    image: "https://images.unsplash.com/photo-1488521787991-ed7bbaae773c?q=80&w=2070&auto=format&fit=crop",
+    tags: ["React", "Vite", "Tailwind CSS", "Vercel"],
+    buttons: [
+      {
+        label: "Live Demo",
+        href: "https://bridge-of-help-foundation-sf8g.vercel.app",
+        variant: "demo",
+      },
+      {
+        label: "View Code",
+        href: "https://github.com/asmasayyed7/bridge_of_help_foundation",
+        variant: "primary",
+      },
+    ],
   },
 ];
 
 export function Projects() {
   return (
     <section id="projects" className="relative bg-background py-32 border-b border-border">
-      {/* Background glow highlighting projects */}
-      <div className="absolute bottom-[10%] left-[-5%] w-[40vw] h-[40vw] rounded-full bg-purple-glow/5 blur-[150px] pointer-events-none" />
 
       <div className="mx-auto max-w-7xl px-6 relative z-10">
-        
-        {/* ScrollVelocity Marquee Banner */}
+
+        {/* Scrolling marquee banner */}
         <div className="relative w-full overflow-hidden py-4 border-y border-purple-accent/20 mb-20 -mx-6 px-6 sm:mx-0 sm:px-0">
-          <div className="flex whitespace-nowrap opacity-80 shadow-[0_0_15px_rgba(255,79,216,0.1)]">
-             <motion.div
-                initial={{ x: "0%" }}
-                animate={{ x: "-50%" }}
-                transition={{ repeat: Infinity, ease: "linear", duration: 20 }}
-                className="flex items-center gap-8 text-xs sm:text-sm font-mono tracking-[0.3em] text-purple-accent drop-shadow-[0_0_8px_var(--purple-glow)]"
-             >
-                {[...Array(4)].map((_, i) => (
-                  <div key={i} className="flex items-center gap-8">
-                    <span>FEATURED PROJECTS</span>
-                    <span className="w-1.5 h-1.5 rounded-full bg-purple-glow"></span>
-                    <span>BUILT WITH INTENTION</span>
-                    <span className="w-1.5 h-1.5 rounded-full bg-purple-glow"></span>
-                    <span>MODERN • SCALABLE • IMMERSIVE</span>
-                    <span className="w-1.5 h-1.5 rounded-full bg-purple-glow"></span>
-                  </div>
-                ))}
-             </motion.div>
+          <div className="flex whitespace-nowrap opacity-80">
+            <motion.div
+              initial={{ x: "0%" }}
+              animate={{ x: "-50%" }}
+              transition={{ repeat: Infinity, ease: "linear", duration: 20 }}
+              className="flex items-center gap-8 text-xs sm:text-sm font-mono tracking-[0.3em] text-purple-accent drop-shadow-[0_0_8px_var(--purple-glow)]"
+            >
+              {[...Array(4)].map((_, i) => (
+                <div key={i} className="flex items-center gap-8">
+                  <span>FEATURED PROJECTS</span>
+                  <span className="w-1.5 h-1.5 rounded-full bg-purple-glow" />
+                  <span>BUILT WITH INTENTION</span>
+                  <span className="w-1.5 h-1.5 rounded-full bg-purple-glow" />
+                  <span>MODERN · SCALABLE · REAL</span>
+                  <span className="w-1.5 h-1.5 rounded-full bg-purple-glow" />
+                </div>
+              ))}
+            </motion.div>
           </div>
         </div>
 
@@ -110,70 +104,83 @@ export function Projects() {
             Featured Projects
           </h2>
           <p className="mt-4 text-sm text-muted-foreground font-mono max-w-lg mx-auto">
-            A selection of work spanning AI/ML, full-stack development, and data engineering.
+            Real projects. Real code. Built with intention.
           </p>
         </motion.div>
 
-        {/* Cinematic Grid Layout */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-8 lg:gap-12">
+        {/* Cards — 3-column on large screens, 1 on mobile */}
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
           {projects.map((proj, index) => (
-            <motion.a
+            <motion.div
               key={proj.id}
-              href={proj.link}
-              target="_blank"
-              rel="noopener noreferrer"
               initial={{ opacity: 0, y: 40 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
-              transition={{ duration: 0.7, delay: index * 0.1, ease: "easeOut" }}
-              whileHover="hover"
-              whileTap={{ scale: 0.98 }}
-              className="group relative block aspect-[4/3] w-full overflow-hidden rounded-[2rem] border border-border bg-muted/20 shadow-lg"
+              transition={{ duration: 0.7, delay: index * 0.12, ease: "easeOut" }}
+              className="group relative flex flex-col aspect-[4/3] w-full overflow-hidden rounded-[2rem] border border-border bg-muted/20 shadow-lg"
             >
-              {/* Project Image Background */}
-              <motion.img
+              {/* Image background */}
+              <img
                 src={proj.image}
                 alt={proj.title}
                 className="absolute inset-0 h-full w-full object-cover opacity-80 mix-blend-luminosity transition-all duration-700 ease-out group-hover:scale-105 group-hover:opacity-100 group-hover:mix-blend-normal"
               />
-              
-              {/* Gradient Overlay for Text Readability */}
-              <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/40 to-transparent opacity-80 group-hover:opacity-60 transition-opacity duration-500" />
 
-              {/* Top Meta Data */}
+              {/* Gradient overlay */}
+              <div className="absolute inset-0 bg-gradient-to-t from-black/92 via-black/45 to-transparent opacity-85 group-hover:opacity-65 transition-opacity duration-500" />
+
+              {/* Top meta */}
               <div className="absolute top-6 left-6 right-6 flex items-center justify-between z-20">
-                <div className="flex flex-wrap items-center gap-2 sm:gap-3">
-                  <span className="rounded-full bg-black/50 backdrop-blur-md px-3 py-1 sm:px-4 sm:py-1.5 text-[10px] sm:text-xs font-mono font-medium text-white border border-white/10">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="rounded-full bg-black/50 backdrop-blur-md px-3 py-1 text-[10px] font-mono font-medium text-white border border-white/10">
                     {proj.year}
                   </span>
-                  <span className="rounded-full bg-purple-accent/20 backdrop-blur-md px-3 py-1 sm:px-4 sm:py-1.5 text-[10px] sm:text-xs font-mono font-medium text-purple-accent border border-purple-accent/20">
+                  <span className="rounded-full bg-purple-accent/20 backdrop-blur-md px-3 py-1 text-[10px] font-mono font-medium text-purple-accent border border-purple-accent/20">
                     {proj.category}
                   </span>
                 </div>
-                <div className="hidden sm:flex h-10 w-10 items-center justify-center rounded-full bg-white/10 backdrop-blur-md border border-white/20 text-white opacity-0 -translate-x-2 transition-all duration-500 ease-out group-hover:opacity-100 group-hover:translate-x-0 group-hover:bg-purple-accent group-hover:border-purple-accent">
-                  <ArrowUpRight className="h-5 w-5" />
-                </div>
               </div>
 
-              {/* Bottom Content */}
-              <div className="absolute bottom-6 left-6 right-6 z-20 translate-y-2 sm:translate-y-4 transition-transform duration-500 ease-out group-hover:translate-y-0">
-                <h3 className="mb-3 sm:mb-4 text-xl sm:text-2xl md:text-3xl font-light text-white tracking-wide">
+              {/* Bottom content */}
+              <div className="absolute bottom-6 left-6 right-6 z-20 translate-y-2 transition-transform duration-500 ease-out group-hover:translate-y-0">
+                <h3 className="mb-3 text-xl sm:text-2xl font-light text-white tracking-wide">
                   {proj.title}
                 </h3>
-                
-                {/* Tech Pills */}
-                <div className="flex flex-wrap gap-1.5 sm:gap-2">
+
+                {/* Tech pills */}
+                <div className="flex flex-wrap gap-1.5 mb-4">
                   {proj.tags.map((tag) => (
                     <span
                       key={tag}
-                      className="rounded-full bg-white/10 backdrop-blur-md border border-white/10 px-2.5 py-1 sm:px-3 sm:py-1 text-[10px] sm:text-xs font-mono text-gray-300 transition-colors duration-300 group-hover:border-purple-accent/40 group-hover:text-white"
+                      className="rounded-full bg-white/10 backdrop-blur-md border border-white/10 px-2.5 py-1 text-[10px] font-mono text-gray-300 transition-colors duration-300 group-hover:border-purple-accent/40 group-hover:text-white"
                     >
                       {tag}
                     </span>
                   ))}
                 </div>
+
+                {/* Action buttons — visible on hover */}
+                <div className="flex flex-wrap gap-2 opacity-0 translate-y-2 transition-all duration-400 ease-out group-hover:opacity-100 group-hover:translate-y-0">
+                  {proj.buttons.map((btn) => (
+                    <a
+                      key={btn.label}
+                      href={btn.href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      onClick={(e) => e.stopPropagation()}
+                      className={`inline-flex items-center gap-1.5 rounded-full px-4 py-1.5 text-[11px] font-mono font-medium transition-all duration-300 ${
+                        btn.variant === "demo"
+                          ? "bg-purple-accent text-white hover:bg-purple-glow hover:shadow-[0_0_14px_rgba(168,85,247,0.4)]"
+                          : "bg-white/10 backdrop-blur-md border border-white/20 text-white hover:bg-white/20 hover:border-purple-accent/50"
+                      }`}
+                    >
+                      {btn.label}
+                      <ArrowUpRight className="h-3 w-3" />
+                    </a>
+                  ))}
+                </div>
               </div>
-            </motion.a>
+            </motion.div>
           ))}
         </div>
 
@@ -186,7 +193,7 @@ export function Projects() {
           className="mt-16 text-center"
         >
           <a
-            href="https://github.com/asmasayyed07"
+            href="https://github.com/asmasayyed7"
             target="_blank"
             rel="noopener noreferrer"
             className="group inline-flex items-center gap-3 rounded-full border border-border bg-white/5 px-8 py-3.5 text-sm font-mono text-muted-foreground hover:text-white hover:border-purple-accent/40 hover:bg-purple-accent/5 transition-all duration-300 hover:shadow-[0_0_20px_rgba(168,85,247,0.1)]"
@@ -196,10 +203,10 @@ export function Projects() {
             <ArrowUpRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
           </a>
         </motion.div>
+
       </div>
     </section>
   );
 }
 
 export default Projects;
-

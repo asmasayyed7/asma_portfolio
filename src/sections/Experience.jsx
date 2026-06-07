@@ -1,131 +1,493 @@
-import { motion } from "framer-motion";
-import { Users, Award, Shield, User, Gamepad2, GraduationCap } from "lucide-react";
+import { useRef, useState } from "react";
+import { motion, useInView } from "framer-motion";
 
-const experienceTimeline = [
+/* ─── Row geometry ──────────────────────────────────────────── */
+const ROW_H    = 240;
+const MILESTONES = [
   {
+    id: 1,
     role: "NGO Lead & Managing Director",
-    duration: "2024 - Present",
     company: "Social Impact NGO",
-    description: "Oversee operational structures, orchestrate fundraising initiatives, and lead strategic planning for regional programs. Directed public outreach campaigns and managed a network of over 100 active community members.",
-    icon: <Shield className="h-4 w-4 text-purple-accent" />,
+    duration: "2024 – Present",
+    type: "Leadership",
+    description:
+      "Oversee operational structures, fundraising initiatives, and strategic planning for regional programmes. Directed outreach campaigns and managed a network of 100+ active community members.",
+    tags: ["Leadership", "Strategy", "NGO"],
+    isCurrent: true,
   },
   {
+    id: 2,
     role: "Community Leader",
-    duration: "2023 - Present",
     company: "Tech Learning Community",
-    description: "Orchestrated local developer meetups, workshops, and study groups. Created inclusive technical environments, curated learning paths for junior developers, and organized collaborative workspace events.",
-    icon: <Users className="h-4 w-4 text-purple-accent" />,
+    duration: "2023 – Present",
+    type: "Community",
+    description:
+      "Orchestrated developer meetups, workshops, and study groups. Curated learning paths and built inclusive environments for developers at every level.",
+    tags: ["Events", "Mentorship"],
   },
   {
-    role: "National Level Hackathon Participant",
-    duration: "2023",
+    id: 3,
+    role: "Hackathon Participant",
     company: "National Tech Hackathon",
-    description: "Engineered scalable server-side solutions and AI pipelines under intense 36-hour timelines. Cooperated with cross-functional developers to build, test, and pitch fully interactive software prototypes.",
-    icon: <Award className="h-4 w-4 text-purple-accent" />,
+    duration: "2023",
+    type: "Achievement",
+    description:
+      "Built scalable AI pipelines under 36-hour sprints alongside cross-functional teams. Pitched fully interactive software prototypes to industry judges.",
+    tags: ["AI", "Full Stack"],
   },
   {
+    id: 4,
     role: "Technical Member",
-    duration: "2022 - 2023",
     company: "Development Society",
-    description: "Assisted in code refactoring, full-stack website deployments, and test automations. Wrote clean modular code components, optimized database queries, and participated in regular peer code reviews.",
-    icon: <User className="h-4 w-4 text-purple-accent" />,
+    duration: "2022 – 2023",
+    type: "Technical",
+    description:
+      "Code refactoring, full-stack deployments, and test automation. Delivered modular components and participated in regular peer code reviews.",
+    tags: ["Development", "Collaboration"],
   },
   {
-    role: "Volunteer - Xbox Community",
+    id: 5,
+    role: "Volunteer",
+    company: "Xbox Community",
     duration: "2022",
-    company: "Xbox Forums / Local Events",
-    description: "Moderated community spaces, assisted users with system troubleshooting, and helped coordinate local digital gaming tournaments. Promoted positive communication and user support standards.",
-    icon: <Gamepad2 className="h-4 w-4 text-purple-accent" />,
+    type: "Community",
+    description:
+      "Moderated community spaces, supported user troubleshooting, and coordinated local digital gaming tournaments.",
+    tags: ["Moderation", "Support"],
   },
   {
+    id: 6,
     role: "Classroom Project Leader",
-    duration: "Academic",
     company: "University Software Lab",
-    description: "Managed academic project teams, coordinated git workflows, and assigned coding tasks. Led development on database schema structures and web applications, delivering high-grade group deliverables.",
-    icon: <GraduationCap className="h-4 w-4 text-purple-accent" />,
+    duration: "Academic",
+    type: "Academic",
+    description:
+      "Led academic project teams, coordinated git workflows, and delivered high-grade group software deliverables on time.",
+    tags: ["Leadership", "Academia"],
   },
 ];
 
-export function Experience() {
+const TOTAL_H = MILESTONES.length * ROW_H;
+const nodeY   = (i) => i * ROW_H + ROW_H / 2;
+
+/* ─── Build SVG path ─── */
+function buildPath() {
+  const ys = MILESTONES.map((_, i) => nodeY(i) / TOTAL_H);
+  let d = `M 0.5,0 L 0.5,${ys[0]} `;
+  for (let i = 0; i < ys.length - 1; i++) {
+    const y1  = ys[i];
+    const y2  = ys[i + 1];
+    const dy  = y2 - y1;
+    const amp = i % 2 === 0 ? 0.025 : -0.025;
+    d += `C ${0.5 + amp},${y1 + dy * 0.35} ${0.5 - amp},${y1 + dy * 0.65} 0.5,${y2} `;
+  }
+  d += `L 0.5,1`;
+  return d;
+}
+const PATH_D = buildPath();
+
+/* ─── Glass card ────────────────────────────────────────────── */
+function Card({ m, inView, index, hovered, setHovered }) {
+  const isRight = index % 2 === 0;
+  const isHov   = hovered === m.id;
+  const topPct  = (nodeY(index) / TOTAL_H) * 100;
+
   return (
-    <section id="experience" className="relative bg-background py-24 border-b border-border">
-      {/* Background glow highlighting experience */}
-      <div className="absolute top-[30%] left-[-10%] w-[35vw] h-[35vw] rounded-full bg-purple-glow/5 blur-[140px] pointer-events-none" />
-
-      <div className="mx-auto max-w-5xl px-6 relative z-10">
-        
-        {/* Section Header */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6 }}
-          viewport={{ once: true }}
-          className="mb-20 text-center"
-        >
-          <p className="mb-3 font-mono text-sm tracking-widest text-purple-accent">
-            // JOURNEY &amp; ACTIVITIES
-          </p>
-          <h2 className="text-3xl font-light tracking-tight text-foreground sm:text-4xl lg:text-5xl font-[family-name:var(--font-display)]">
-            My Experience
-          </h2>
-        </motion.div>
-
-        {/* Vertical Timeline container */}
-        <div className="relative border-l border-border ml-4 md:ml-32 py-2">
-          {experienceTimeline.map((exp, idx) => (
-            <div key={idx} className="mb-12 relative pl-8 md:pl-10">
-              
-              {/* Timeline dot & icon */}
-              <motion.div
-                initial={{ scale: 0 }}
-                whileInView={{ scale: 1 }}
-                transition={{ duration: 0.5, type: "spring" }}
-                viewport={{ once: true, margin: "-100px" }}
-                className="absolute left-0 -translate-x-1/2 top-1.5 z-10 flex h-8 w-8 items-center justify-center rounded-full bg-background border border-purple-accent shadow-[0_0_10px_rgba(168,85,247,0.2)]"
-              >
-                {exp.icon}
-              </motion.div>
-
-              {/* Side Date Label for desktops */}
-              <div className="hidden md:block absolute right-full top-2 mr-10 w-24 text-right">
-                <span className="font-mono text-xs text-muted-foreground uppercase tracking-widest">
-                  {exp.duration}
-                </span>
-              </div>
-
-              {/* Timeline Card */}
-              <motion.div
-                initial={{ opacity: 0, x: 30 }}
-                whileInView={{ opacity: 1, x: 0 }}
-                transition={{ duration: 0.6, delay: 0.1 }}
-                viewport={{ once: true, margin: "-100px" }}
-                className="rounded-2xl border border-glass-border bg-glass-bg p-6 backdrop-blur-md transition-all hover:border-purple-accent/20 hover:bg-glass-bg/80 hover:shadow-[0_10px_25px_-5px_rgba(0,0,0,0.3)]"
-              >
-                <div className="flex flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between mb-3">
-                  <h3 className="text-lg font-medium text-foreground tracking-wide">
-                    {exp.role}
-                  </h3>
-                  <div className="flex items-center gap-2">
-                    <span className="text-xs text-purple-accent font-mono">
-                      {exp.company}
-                    </span>
-                    <span className="block md:hidden text-[10px] text-muted-foreground font-mono bg-glass-bg px-2 py-0.5 rounded">
-                      {exp.duration}
-                    </span>
-                  </div>
-                </div>
-
-                <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed">
-                  {exp.description}
-                </p>
-              </motion.div>
-
-            </div>
-          ))}
+    <motion.div
+      initial={{ opacity: 0, x: isRight ? 28 : -28 }}
+      animate={inView ? { opacity: 1, x: 0 } : {}}
+      transition={{ delay: 0.45 + index * 0.18, duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
+      onMouseEnter={() => setHovered(m.id)}
+      onMouseLeave={() => setHovered(null)}
+      style={{
+        position: "absolute",
+        top: `${topPct}%`,
+        transform: "translateY(-50%)",
+        [isRight ? "left" : "right"]: "calc(50% + 44px)",
+        width: "calc(45% - 44px)",
+        zIndex: 6,
+        minWidth: 220,
+      }}
+    >
+      <motion.div
+        whileHover={{ y: -5 }}
+        transition={{ type: "spring", stiffness: 320, damping: 22 }}
+        style={{
+          background: "rgba(10,7,16,0.85)", // Hero-aligned dark base
+          border: `1px solid ${
+            m.isCurrent
+              ? "rgba(244,143,177,0.3)"  // Soft Pink
+              : isHov
+              ? "rgba(216,180,254,0.25)" // Primary Lavender
+              : "rgba(216,180,254,0.08)"
+          }`,
+          borderRadius: 14,
+          backdropFilter: "blur(18px)",
+          padding: "18px 20px",
+          boxShadow: m.isCurrent
+            ? "0 0 36px rgba(244,143,177,0.08), 0 8px 32px rgba(0,0,0,0.55)"
+            : isHov
+            ? "0 0 20px rgba(216,180,254,0.08), 0 8px 28px rgba(0,0,0,0.5)"
+            : "0 4px 22px rgba(0,0,0,0.45)",
+          transition: "border-color 0.35s ease, box-shadow 0.35s ease",
+        }}
+      >
+        {/* Type / current badge */}
+        <div style={{ display: "flex", alignItems: "center", gap: 6, marginBottom: 10 }}>
+          {m.isCurrent && (
+            <span
+              style={{
+                display: "inline-block",
+                width: 6,
+                height: 6,
+                borderRadius: "50%",
+                background: "#F48FB1", // Soft Pink
+                boxShadow: "0 0 8px rgba(244,143,177,0.8)",
+                flexShrink: 0,
+              }}
+            />
+          )}
+          <span
+            style={{
+              fontFamily: "'JetBrains Mono', monospace",
+              fontSize: "0.52rem",
+              letterSpacing: "0.22em",
+              textTransform: "uppercase",
+              color: m.isCurrent ? "#F48FB1" : "#B39DDB", // Soft Pink vs Secondary Lavender
+            }}
+          >
+            {m.isCurrent ? `Current · ${m.type}` : m.type}
+          </span>
         </div>
 
+        {/* Duration */}
+        <div
+          style={{
+            fontFamily: "'JetBrains Mono', monospace",
+            fontSize: "0.55rem",
+            letterSpacing: "0.12em",
+            color: "#B8A8C9",
+            opacity: 0.7,
+            marginBottom: 5,
+          }}
+        >
+          {m.duration}
+        </div>
+
+        {/* Role */}
+        <h3
+          style={{
+            fontFamily: "'Cormorant Garamond', Georgia, serif",
+            fontWeight: 500,
+            fontSize: "clamp(0.95rem, 1.4vw, 1.15rem)",
+            color: "#FFF8FC",
+            lineHeight: 1.25,
+            margin: "0 0 3px",
+            letterSpacing: "-0.01em",
+          }}
+        >
+          {m.role}
+        </h3>
+
+        {/* Company */}
+        <div
+          style={{
+            fontFamily: "'JetBrains Mono', monospace",
+            fontSize: "0.55rem",
+            letterSpacing: "0.1em",
+            color: "#B8A8C9",
+            opacity: 0.85,
+            marginBottom: 11,
+          }}
+        >
+          {m.company}
+        </div>
+
+        {/* Description */}
+        <p
+          style={{
+            fontFamily: "'Inter', sans-serif",
+            fontSize: "0.7rem",
+            lineHeight: 1.65,
+            color: "#B8A8C9",
+            opacity: 0.9,
+            margin: "0 0 13px",
+          }}
+        >
+          {m.description}
+        </p>
+
+        {/* Tags */}
+        <div style={{ display: "flex", flexWrap: "wrap", gap: 5 }}>
+          {m.tags.map((tag) => (
+            <span
+              key={tag}
+              style={{
+                padding: "2px 9px",
+                borderRadius: 999,
+                background: "rgba(179,157,219,0.06)", // Secondary Lavender base
+                border: "1px solid rgba(179,157,219,0.15)",
+                fontFamily: "'JetBrains Mono', monospace",
+                fontSize: "0.5rem",
+                letterSpacing: "0.12em",
+                color: "#B39DDB", // Secondary Lavender
+              }}
+            >
+              {tag}
+            </span>
+          ))}
+        </div>
+      </motion.div>
+    </motion.div>
+  );
+}
+
+/* ═══════════════════════════ MAIN COMPONENT ════════════════════════════ */
+export function Experience() {
+  const sectionRef = useRef(null);
+  const inView     = useInView(sectionRef, { once: true, margin: "-80px" });
+  const [hovered, setHovered] = useState(null);
+
+  return (
+    <section
+      id="experience"
+      ref={sectionRef}
+      style={{
+        background: "#0A0710", // Harmonized global background
+        padding: "7rem 0 9rem",
+        position: "relative",
+        overflow: "hidden",
+        borderTop:    "1px solid rgba(216,180,254,0.06)", // Lavender border
+        borderBottom: "1px solid rgba(216,180,254,0.06)",
+      }}
+    >
+      {/* ── Section header ── */}
+      <motion.div
+        initial={{ opacity: 0, y: 20 }}
+        animate={inView ? { opacity: 1, y: 0 } : {}}
+        transition={{ duration: 0.85 }}
+        style={{ textAlign: "center", marginBottom: "5.5rem", padding: "0 2rem" }}
+      >
+        <p
+          style={{
+            fontFamily: "'JetBrains Mono', monospace",
+            fontSize: "0.58rem",
+            letterSpacing: "0.3em",
+            color: "#B39DDB", // Secondary Lavender
+            textTransform: "uppercase",
+            marginBottom: "0.9rem",
+          }}
+        >
+          Journey So Far
+        </p>
+        <h2
+          style={{
+            fontFamily: "'Cormorant Garamond', Georgia, serif",
+            fontWeight: 300,
+            fontSize: "clamp(2.6rem, 5vw, 4.2rem)",
+            letterSpacing: "-0.025em",
+            color: "#FFF8FC",
+            lineHeight: 1,
+            margin: "0 0 1.2rem",
+          }}
+        >
+          Experience
+        </h2>
+        <p
+          style={{
+            fontFamily: "'Inter', sans-serif",
+            fontSize: "0.88rem",
+            color: "#B8A8C9",
+            maxWidth: 460,
+            margin: "0 auto",
+            lineHeight: 1.65,
+          }}
+        >
+          The experiences, projects, and lessons that continue shaping how I build.
+        </p>
+      </motion.div>
+
+      {/* ── Timeline container ── */}
+      <div
+        style={{
+          position: "relative",
+          maxWidth: 900,
+          margin: "0 auto",
+          padding: "0 2.5rem",
+          height: TOTAL_H,
+        }}
+      >
+        {/* ─ SVG: curved glowing path ─ */}
+        <svg
+          viewBox="0 0 1 1"
+          preserveAspectRatio="none"
+          aria-hidden="true"
+          style={{
+            position: "absolute",
+            inset: 0,
+            width: "100%",
+            height: "100%",
+            pointerEvents: "none",
+            zIndex: 2,
+            overflow: "visible",
+          }}
+        >
+          {/* Soft glow duplicate */}
+          <path
+            d={PATH_D}
+            fill="none"
+            stroke="rgba(216,180,254,0.22)" // Lavender
+            strokeWidth="12"
+            vectorEffect="non-scaling-stroke"
+            style={{ filter: "blur(10px)" }}
+          />
+
+          {/* Main animated path */}
+          <motion.path
+            d={PATH_D}
+            fill="none"
+            stroke="rgba(216,180,254,0.55)" // Lavender
+            strokeWidth="1.5"
+            strokeLinecap="round"
+            vectorEffect="non-scaling-stroke"
+            style={{ filter: "drop-shadow(0 0 6px rgba(216,180,254,0.45))" }}
+            initial={{ pathLength: 0, opacity: 0 }}
+            animate={inView ? { pathLength: 1, opacity: 1 } : {}}
+            transition={{ duration: 2.6, ease: "easeInOut", delay: 0.25 }}
+          />
+
+          {/* Faint secondary glow path */}
+          <path
+            d={PATH_D}
+            fill="none"
+            stroke="rgba(216,180,254,0.06)" // Lavender faint
+            strokeWidth="32"
+            vectorEffect="non-scaling-stroke"
+            style={{ filter: "blur(18px)" }}
+          />
+        </svg>
+
+        {/* ─ Milestone nodes (HTML, absolute) ─ */}
+        {MILESTONES.map((m, i) => {
+          const topPct  = (nodeY(i) / TOTAL_H) * 100;
+          const isHov   = hovered === m.id;
+
+          return (
+            <div
+              key={`node-${m.id}`}
+              style={{
+                position: "absolute",
+                left: "50%",
+                top: `${topPct}%`,
+                transform: "translate(-50%, -50%)",
+                zIndex: 10,
+              }}
+              onMouseEnter={() => setHovered(m.id)}
+              onMouseLeave={() => setHovered(null)}
+            >
+              <motion.div
+                style={{ position: "relative", display: "flex", alignItems: "center", justifyContent: "center" }}
+                initial={{ scale: 0, opacity: 0 }}
+                animate={inView ? { scale: 1, opacity: 1 } : {}}
+                transition={{ delay: 0.35 + i * 0.18, duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
+              >
+                {/* Pulse ring (Current or Hover) */}
+                {(m.isCurrent || isHov) && (
+                  <motion.div
+                    style={{
+                      position: "absolute",
+                      inset: -12,
+                      borderRadius: "50%",
+                      border: `1px solid ${
+                        m.isCurrent ? "rgba(244,143,177,0.35)" : "rgba(216,180,254,0.35)"
+                      }`,
+                      pointerEvents: "none",
+                    }}
+                    animate={{ scale: [1, 1.45, 1], opacity: [0.6, 0, 0.6] }}
+                    transition={{ duration: 3, repeat: Infinity, ease: "easeInOut" }}
+                  />
+                )}
+
+                {/* Outer ring */}
+                <div
+                  style={{
+                    position: "absolute",
+                    inset: -5,
+                    borderRadius: "50%",
+                    border: `1px solid ${
+                      m.isCurrent
+                        ? "rgba(244,143,177,0.55)" // Soft Pink
+                        : isHov
+                        ? "rgba(216,180,254,0.45)" // Lavender
+                        : "rgba(216,180,254,0.2)"
+                    }`,
+                    transition: "border-color 0.4s ease",
+                  }}
+                />
+
+                {/* Core dot */}
+                <div
+                  style={{
+                    width:  m.isCurrent ? 16 : 12,
+                    height: m.isCurrent ? 16 : 12,
+                    borderRadius: "50%",
+                    background: m.isCurrent
+                      ? "#F48FB1" // Soft Pink
+                      : isHov
+                      ? "rgba(216,180,254,0.75)" // Lavender
+                      : "rgba(216,180,254,0.3)",
+                    boxShadow: m.isCurrent
+                      ? "0 0 16px rgba(244,143,177,0.6), 0 0 32px rgba(244,143,177,0.3)"
+                      : isHov
+                      ? "0 0 12px rgba(216,180,254,0.5)"
+                      : "0 0 6px rgba(216,180,254,0.15)",
+                    transition: "all 0.4s ease",
+                    flexShrink: 0,
+                  }}
+                />
+              </motion.div>
+            </div>
+          );
+        })}
+
+        {/* ─ Connector ticks ─ */}
+        {MILESTONES.map((m, i) => {
+          const topPct  = (nodeY(i) / TOTAL_H) * 100;
+          const isRight = i % 2 === 0;
+          return (
+            <div
+              key={`tick-${m.id}`}
+              style={{
+                position: "absolute",
+                top: `${topPct}%`,
+                left: "50%",
+                transform: `translateY(-50%) translateX(${isRight ? "0" : "-100%"})`,
+                width: 40,
+                height: 1,
+                background: `linear-gradient(${
+                  isRight ? "to right" : "to left"
+                }, rgba(216,180,254,0.35), rgba(216,180,254,0.05))`,
+                zIndex: 3,
+                pointerEvents: "none",
+              }}
+            />
+          );
+        })}
+
+        {/* ─ Glass cards ─ */}
+        {MILESTONES.map((m, i) => (
+          <Card
+            key={`card-${m.id}`}
+            m={m}
+            index={i}
+            inView={inView}
+            hovered={hovered}
+            setHovered={setHovered}
+          />
+        ))}
       </div>
     </section>
   );
 }
+
 export default Experience;
