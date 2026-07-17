@@ -1,5 +1,6 @@
-import { useRef, useState } from "react";
+import { useRef, useState, useEffect } from "react";
 import { motion, useInView } from "framer-motion";
+import { Tilt } from "../components/Tilt";
 
 /* ─── Row geometry ──────────────────────────────────────────── */
 const ROW_H    = 240;
@@ -19,7 +20,7 @@ const MILESTONES = [
     id: 2,
     role: "Community Leader",
     company: "Tech Learning Community",
-    duration: "2023 – Present",
+    duration: "2024 – Present",
     type: "Community",
     description:
       "Orchestrated developer meetups, workshops, and study groups. Curated learning paths and built inclusive environments for developers at every level.",
@@ -29,7 +30,7 @@ const MILESTONES = [
     id: 3,
     role: "Hackathon Participant",
     company: "National Tech Hackathon",
-    duration: "2023",
+    duration: "2025",
     type: "Achievement",
     description:
       "Built scalable AI pipelines under 36-hour sprints alongside cross-functional teams. Pitched fully interactive software prototypes to industry judges.",
@@ -39,7 +40,7 @@ const MILESTONES = [
     id: 4,
     role: "Technical Member",
     company: "Development Society",
-    duration: "2022 – 2023",
+    duration: "2025 – Present",
     type: "Technical",
     description:
       "Code refactoring, full-stack deployments, and test automation. Delivered modular components and participated in regular peer code reviews.",
@@ -71,30 +72,177 @@ const TOTAL_H = MILESTONES.length * ROW_H;
 const nodeY   = (i) => i * ROW_H + ROW_H / 2;
 
 /* ─── Build SVG path ─── */
-function buildPath() {
+function buildPath(isMobile) {
   const ys = MILESTONES.map((_, i) => nodeY(i) / TOTAL_H);
-  let d = `M 0.5,0 L 0.5,${ys[0]} `;
+  // Center is 0.5 on desktop, on mobile we put the line at 0.1 (10% from left)
+  const xPos = isMobile ? 0.05 : 0.5;
+  
+  let d = `M ${xPos},0 L ${xPos},${ys[0]} `;
   for (let i = 0; i < ys.length - 1; i++) {
     const y1  = ys[i];
     const y2  = ys[i + 1];
     const dy  = y2 - y1;
-    const amp = i % 2 === 0 ? 0.025 : -0.025;
-    d += `C ${0.5 + amp},${y1 + dy * 0.35} ${0.5 - amp},${y1 + dy * 0.65} 0.5,${y2} `;
+    // Less curve amplitude on mobile so it doesn't clip
+    const amp = isMobile ? 0 : (i % 2 === 0 ? 0.025 : -0.025);
+    
+    if (isMobile) {
+      d += `L ${xPos},${y2} `;
+    } else {
+      d += `C ${xPos + amp},${y1 + dy * 0.35} ${xPos - amp},${y1 + dy * 0.65} ${xPos},${y2} `;
+    }
   }
-  d += `L 0.5,1`;
+  d += `L ${xPos},1`;
   return d;
 }
-const PATH_D = buildPath();
 
 /* ─── Glass card ────────────────────────────────────────────── */
-function Card({ m, inView, index, hovered, setHovered }) {
+function Card({ m, inView, index, hovered, setHovered, isMobile }) {
   const isRight = index % 2 === 0;
   const isHov   = hovered === m.id;
   const topPct  = (nodeY(index) / TOTAL_H) * 100;
+  
+  // Responsive positioning
+  const leftPos = isMobile ? "12%" : (isRight ? "calc(50% + 44px)" : "auto");
+  const rightPos = isMobile ? "auto" : (isRight ? "auto" : "calc(50% + 44px)");
+  const cardWidth = isMobile ? "85%" : "calc(45% - 44px)";
+  const slideX = isMobile ? 28 : (isRight ? 28 : -28);
+
+  const cardContent = (
+    <motion.div
+      whileHover={{ y: -5 }}
+      transition={{ type: "spring", stiffness: 320, damping: 22 }}
+      style={{
+        background: "rgba(10,7,16,0.85)", // Hero-aligned dark base
+        border: `1px solid ${
+          m.isCurrent
+            ? "rgba(244,143,177,0.3)"  // Soft Pink
+            : isHov
+            ? "rgba(216,180,254,0.25)" // Primary Lavender
+            : "rgba(216,180,254,0.08)"
+        }`,
+        borderRadius: 14,
+        backdropFilter: "blur(18px)",
+        padding: "18px 20px",
+        boxShadow: m.isCurrent
+          ? "0 0 36px rgba(244,143,177,0.08), 0 8px 32px rgba(0,0,0,0.55)"
+          : isHov
+          ? "0 0 20px rgba(216,180,254,0.08), 0 8px 28px rgba(0,0,0,0.5)"
+          : "0 4px 22px rgba(0,0,0,0.45)",
+        transition: "border-color 0.35s ease, box-shadow 0.35s ease",
+        height: "100%",
+      }}
+    >
+      {/* Type / current badge */}
+      <div style={{ display: "flex", alignItems: "center", gap: 6, marginBottom: 10 }}>
+        {m.isCurrent && (
+          <span
+            style={{
+              display: "inline-block",
+              width: 6,
+              height: 6,
+              borderRadius: "50%",
+              background: "#F48FB1", // Soft Pink
+              boxShadow: "0 0 8px rgba(244,143,177,0.8)",
+              flexShrink: 0,
+            }}
+          />
+        )}
+        <span
+          style={{
+            fontFamily: "'JetBrains Mono', monospace",
+            fontSize: "0.52rem",
+            letterSpacing: "0.22em",
+            textTransform: "uppercase",
+            color: m.isCurrent ? "#F48FB1" : "#B39DDB", // Soft Pink vs Secondary Lavender
+          }}
+        >
+          {m.isCurrent ? `Current · ${m.type}` : m.type}
+        </span>
+      </div>
+
+      {/* Duration */}
+      <div
+        style={{
+          fontFamily: "'JetBrains Mono', monospace",
+          fontSize: "0.55rem",
+          letterSpacing: "0.12em",
+          color: "#B8A8C9",
+          opacity: 0.7,
+          marginBottom: 5,
+        }}
+      >
+        {m.duration}
+      </div>
+
+      {/* Role */}
+      <h3
+        style={{
+          fontFamily: "'Cormorant Garamond', Georgia, serif",
+          fontWeight: 500,
+          fontSize: "clamp(0.95rem, 1.4vw, 1.15rem)",
+          color: "#FFF8FC",
+          lineHeight: 1.25,
+          margin: "0 0 3px",
+          letterSpacing: "-0.01em",
+        }}
+      >
+        {m.role}
+      </h3>
+
+      {/* Company */}
+      <div
+        style={{
+          fontFamily: "'JetBrains Mono', monospace",
+          fontSize: "0.55rem",
+          letterSpacing: "0.1em",
+          color: "#B8A8C9",
+          opacity: 0.85,
+          marginBottom: 11,
+        }}
+      >
+        {m.company}
+      </div>
+
+      {/* Description */}
+      <p
+        style={{
+          fontFamily: "'Inter', sans-serif",
+          fontSize: "0.7rem",
+          lineHeight: 1.65,
+          color: "#B8A8C9",
+          opacity: 0.9,
+          margin: "0 0 13px",
+        }}
+      >
+        {m.description}
+      </p>
+
+      {/* Tags */}
+      <div style={{ display: "flex", flexWrap: "wrap", gap: 5 }}>
+        {m.tags.map((tag) => (
+          <span
+            key={tag}
+            style={{
+              padding: "2px 9px",
+              borderRadius: 999,
+              background: "rgba(179,157,219,0.06)", // Secondary Lavender base
+              border: "1px solid rgba(179,157,219,0.15)",
+              fontFamily: "'JetBrains Mono', monospace",
+              fontSize: "0.5rem",
+              letterSpacing: "0.12em",
+              color: "#B39DDB", // Secondary Lavender
+            }}
+          >
+            {tag}
+          </span>
+        ))}
+      </div>
+    </motion.div>
+  );
 
   return (
     <motion.div
-      initial={{ opacity: 0, x: isRight ? 28 : -28 }}
+      initial={{ opacity: 0, x: slideX }}
       animate={inView ? { opacity: 1, x: 0 } : {}}
       transition={{ delay: 0.45 + index * 0.18, duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
       onMouseEnter={() => setHovered(m.id)}
@@ -103,141 +251,21 @@ function Card({ m, inView, index, hovered, setHovered }) {
         position: "absolute",
         top: `${topPct}%`,
         transform: "translateY(-50%)",
-        [isRight ? "left" : "right"]: "calc(50% + 44px)",
-        width: "calc(45% - 44px)",
+        left: leftPos,
+        right: rightPos,
+        width: cardWidth,
         zIndex: 6,
         minWidth: 220,
       }}
     >
-      <motion.div
-        whileHover={{ y: -5 }}
-        transition={{ type: "spring", stiffness: 320, damping: 22 }}
-        style={{
-          background: "rgba(10,7,16,0.85)", // Hero-aligned dark base
-          border: `1px solid ${
-            m.isCurrent
-              ? "rgba(244,143,177,0.3)"  // Soft Pink
-              : isHov
-              ? "rgba(216,180,254,0.25)" // Primary Lavender
-              : "rgba(216,180,254,0.08)"
-          }`,
-          borderRadius: 14,
-          backdropFilter: "blur(18px)",
-          padding: "18px 20px",
-          boxShadow: m.isCurrent
-            ? "0 0 36px rgba(244,143,177,0.08), 0 8px 32px rgba(0,0,0,0.55)"
-            : isHov
-            ? "0 0 20px rgba(216,180,254,0.08), 0 8px 28px rgba(0,0,0,0.5)"
-            : "0 4px 22px rgba(0,0,0,0.45)",
-          transition: "border-color 0.35s ease, box-shadow 0.35s ease",
-        }}
-      >
-        {/* Type / current badge */}
-        <div style={{ display: "flex", alignItems: "center", gap: 6, marginBottom: 10 }}>
-          {m.isCurrent && (
-            <span
-              style={{
-                display: "inline-block",
-                width: 6,
-                height: 6,
-                borderRadius: "50%",
-                background: "#F48FB1", // Soft Pink
-                boxShadow: "0 0 8px rgba(244,143,177,0.8)",
-                flexShrink: 0,
-              }}
-            />
-          )}
-          <span
-            style={{
-              fontFamily: "'JetBrains Mono', monospace",
-              fontSize: "0.52rem",
-              letterSpacing: "0.22em",
-              textTransform: "uppercase",
-              color: m.isCurrent ? "#F48FB1" : "#B39DDB", // Soft Pink vs Secondary Lavender
-            }}
-          >
-            {m.isCurrent ? `Current · ${m.type}` : m.type}
-          </span>
-        </div>
-
-        {/* Duration */}
-        <div
-          style={{
-            fontFamily: "'JetBrains Mono', monospace",
-            fontSize: "0.55rem",
-            letterSpacing: "0.12em",
-            color: "#B8A8C9",
-            opacity: 0.7,
-            marginBottom: 5,
-          }}
-        >
-          {m.duration}
-        </div>
-
-        {/* Role */}
-        <h3
-          style={{
-            fontFamily: "'Cormorant Garamond', Georgia, serif",
-            fontWeight: 500,
-            fontSize: "clamp(0.95rem, 1.4vw, 1.15rem)",
-            color: "#FFF8FC",
-            lineHeight: 1.25,
-            margin: "0 0 3px",
-            letterSpacing: "-0.01em",
-          }}
-        >
-          {m.role}
-        </h3>
-
-        {/* Company */}
-        <div
-          style={{
-            fontFamily: "'JetBrains Mono', monospace",
-            fontSize: "0.55rem",
-            letterSpacing: "0.1em",
-            color: "#B8A8C9",
-            opacity: 0.85,
-            marginBottom: 11,
-          }}
-        >
-          {m.company}
-        </div>
-
-        {/* Description */}
-        <p
-          style={{
-            fontFamily: "'Inter', sans-serif",
-            fontSize: "0.7rem",
-            lineHeight: 1.65,
-            color: "#B8A8C9",
-            opacity: 0.9,
-            margin: "0 0 13px",
-          }}
-        >
-          {m.description}
-        </p>
-
-        {/* Tags */}
-        <div style={{ display: "flex", flexWrap: "wrap", gap: 5 }}>
-          {m.tags.map((tag) => (
-            <span
-              key={tag}
-              style={{
-                padding: "2px 9px",
-                borderRadius: 999,
-                background: "rgba(179,157,219,0.06)", // Secondary Lavender base
-                border: "1px solid rgba(179,157,219,0.15)",
-                fontFamily: "'JetBrains Mono', monospace",
-                fontSize: "0.5rem",
-                letterSpacing: "0.12em",
-                color: "#B39DDB", // Secondary Lavender
-              }}
-            >
-              {tag}
-            </span>
-          ))}
-        </div>
-      </motion.div>
+      {/* Conditionally wrap with Tilt on desktop for extra interaction, but disable on mobile to prevent scrolling issues */}
+      {isMobile ? (
+        cardContent
+      ) : (
+        <Tilt tiltMaxAngleX={8} tiltMaxAngleY={8} scale={1.02} transitionSpeed={2500}>
+          {cardContent}
+        </Tilt>
+      )}
     </motion.div>
   );
 }
@@ -247,6 +275,18 @@ export function Experience() {
   const sectionRef = useRef(null);
   const inView     = useInView(sectionRef, { once: true, margin: "-80px" });
   const [hovered, setHovered] = useState(null);
+  
+  // Responsive state
+  const [isMobile, setIsMobile] = useState(false);
+
+  useEffect(() => {
+    const handleResize = () => setIsMobile(window.innerWidth < 768);
+    handleResize(); // Init
+    window.addEventListener("resize", handleResize);
+    return () => window.removeEventListener("resize", handleResize);
+  }, []);
+
+  const PATH_D = buildPath(isMobile);
 
   return (
     <section
@@ -313,7 +353,7 @@ export function Experience() {
           position: "relative",
           maxWidth: 900,
           margin: "0 auto",
-          padding: "0 2.5rem",
+          padding: isMobile ? "0 1rem" : "0 2.5rem",
           height: TOTAL_H,
         }}
       >
@@ -377,7 +417,7 @@ export function Experience() {
               key={`node-${m.id}`}
               style={{
                 position: "absolute",
-                left: "50%",
+                left: isMobile ? "5%" : "50%",
                 top: `${topPct}%`,
                 transform: "translate(-50%, -50%)",
                 zIndex: 10,
@@ -454,18 +494,21 @@ export function Experience() {
         {MILESTONES.map((m, i) => {
           const topPct  = (nodeY(i) / TOTAL_H) * 100;
           const isRight = i % 2 === 0;
+          
           return (
             <div
               key={`tick-${m.id}`}
               style={{
                 position: "absolute",
                 top: `${topPct}%`,
-                left: "50%",
-                transform: `translateY(-50%) translateX(${isRight ? "0" : "-100%"})`,
-                width: 40,
+                left: isMobile ? "5%" : "50%",
+                transform: isMobile 
+                  ? "translateY(-50%)" 
+                  : `translateY(-50%) translateX(${isRight ? "0" : "-100%"})`,
+                width: isMobile ? 30 : 40,
                 height: 1,
                 background: `linear-gradient(${
-                  isRight ? "to right" : "to left"
+                  isMobile || isRight ? "to right" : "to left"
                 }, rgba(216,180,254,0.35), rgba(216,180,254,0.05))`,
                 zIndex: 3,
                 pointerEvents: "none",
@@ -483,6 +526,7 @@ export function Experience() {
             inView={inView}
             hovered={hovered}
             setHovered={setHovered}
+            isMobile={isMobile}
           />
         ))}
       </div>
@@ -491,3 +535,4 @@ export function Experience() {
 }
 
 export default Experience;
+

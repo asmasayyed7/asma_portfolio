@@ -123,11 +123,11 @@ export function Projects() {
               <img
                 src={proj.image}
                 alt={proj.title}
-                className="absolute inset-0 h-full w-full object-cover opacity-80 mix-blend-luminosity transition-all duration-700 ease-out group-hover:scale-105 group-hover:opacity-100 group-hover:mix-blend-normal"
+                className="absolute inset-0 h-full w-full object-cover opacity-80 mix-blend-luminosity transition-all duration-700 ease-out group-hover:scale-105 group-hover:opacity-100 group-hover:mix-blend-normal pointer-events-none"
               />
 
               {/* Gradient overlay */}
-              <div className="absolute inset-0 bg-gradient-to-t from-black/92 via-black/45 to-transparent opacity-85 group-hover:opacity-65 transition-opacity duration-500" />
+              <div className="absolute inset-0 bg-gradient-to-t from-black/92 via-black/45 to-transparent opacity-85 group-hover:opacity-65 transition-opacity duration-500 pointer-events-none" />
 
               {/* Top meta */}
               <div className="absolute top-6 left-6 right-6 flex items-center justify-between z-20">
@@ -142,7 +142,7 @@ export function Projects() {
               </div>
 
               {/* Bottom content */}
-              <div className="absolute bottom-6 left-6 right-6 z-20 translate-y-2 transition-transform duration-500 ease-out group-hover:translate-y-0">
+              <div className="absolute bottom-6 left-6 right-6 z-20 translate-y-2 transition-transform duration-500 ease-out md:group-hover:translate-y-0">
                 <h3 className="mb-3 text-xl sm:text-2xl font-light text-white tracking-wide">
                   {proj.title}
                 </h3>
@@ -152,22 +152,21 @@ export function Projects() {
                   {proj.tags.map((tag) => (
                     <span
                       key={tag}
-                      className="rounded-full bg-white/10 backdrop-blur-md border border-white/10 px-2.5 py-1 text-[10px] font-mono text-gray-300 transition-colors duration-300 group-hover:border-purple-accent/40 group-hover:text-white"
+                      className="rounded-full bg-white/10 backdrop-blur-md border border-white/10 px-2.5 py-1 text-[10px] font-mono text-gray-300 transition-colors duration-300 md:group-hover:border-purple-accent/40 md:group-hover:text-white"
                     >
                       {tag}
                     </span>
                   ))}
                 </div>
 
-                {/* Action buttons — visible on hover */}
-                <div className="flex flex-wrap gap-2 opacity-0 translate-y-2 transition-all duration-400 ease-out group-hover:opacity-100 group-hover:translate-y-0">
+                {/* Action buttons — visible on hover (desktop) or always visible (mobile) */}
+                <div className="flex flex-wrap gap-2 opacity-100 translate-y-0 md:opacity-0 md:translate-y-2 transition-all duration-400 ease-out md:group-hover:opacity-100 md:group-hover:translate-y-0">
                   {proj.buttons.map((btn) => (
                     <a
                       key={btn.label}
                       href={btn.href}
                       target="_blank"
                       rel="noopener noreferrer"
-                      onClick={(e) => e.stopPropagation()}
                       className={`inline-flex items-center gap-1.5 rounded-full px-4 py-1.5 text-[11px] font-mono font-medium transition-all duration-300 ${
                         btn.variant === "demo"
                           ? "bg-purple-accent text-white hover:bg-purple-glow hover:shadow-[0_0_14px_rgba(168,85,247,0.4)]"
